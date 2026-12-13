@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>Caravan mail desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Caravan mail desk</h1>
+  <p id="connection" role="status">Not connected</p>
+  <button id="disconnect" type="button" hidden>Disconnect</button>
+</header>
+<p id="notice" role="status" hidden></p>
+
+<main id="gate" hidden>
+  <h2>Connect to GitHub</h2>
+  <p>Sending mail needs a GitHub token that can write to the feed repository. It stays in this browser and is only ever sent to GitHub.</p>
+  <ol>
+    <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained token</a> and give it an expiry date.</li>
+    <li>Repository access: <b>Only select repositories</b>, then <b>caravan-vantar-feed</b>.</li>
+    <li>Permissions: <b>Contents</b>, set to <b>Read and write</b>. Nothing else.</li>
+  </ol>
+  <form id="connect">
+    <label for="token">GitHub token</label>
+    <input id="token" type="password" autocomplete="off" spellcheck="false" required>
+    <label class="check"><input id="remember" type="checkbox"> Remember on this device</label>
+    <button class="primary" type="submit">Connect</button>
+  </form>
+</main>
+
+<main id="desk" hidden>
+  <section aria-labelledby="sent-heading">
+    <div class="row"><h2 id="sent-heading">Mail</h2><button id="new" class="primary" type="button">New mail</button></div>
+    <ul id="list"></ul>
+    <p id="empty" hidden>No mail yet. Players see only the messages built into the game.</p>
+  </section>
+
+  <section aria-labelledby="form-heading">
+    <form id="editor">
+      <h2 id="form-heading">New mail</h2>
+      <p id="live-warning" class="warn" hidden>This mail is already live. Changes reach only players who have not received it yet.</p>
+      <label for="title">Title</label>
+      <input id="title" maxlength="28" required>
+      <label for="sender">From</label>
+      <input id="sender" maxlength="40" required>
+      <label for="body">Message</label>
+      <textarea id="body" rows="5" maxlength="1000" required></textarea>
+
+      <fieldset>
+        <legend>Gifts</legend>
+        <div id="rewards"></div>
+        <button id="add-reward" type="button">Add a gift</button>
+      </fieldset>
+
+      <div class="pair">
+        <div><label for="sent">Send at (your time, empty for now)</label><input id="sent" type="datetime-local"></div>
+        <div><label for="expires">Expires at (your time, empty for never)</label><input id="expires" type="datetime-local"></div>
+      </div>
+      <label class="check"><input id="starred" type="checkbox"> Arrives starred, at the top of the inbox</label>
+
+      <p id="problem" class="warn" role="alert" hidden></p>
+      <div class="row"><button id="send" class="primary" type="submit">Review and send</button><button id="cancel" type="button">Clear</button></div>
+    </form>
+  </section>
+</main>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title"></h2>
+  <div id="confirm-body"></div>
+  <div class="row"><button id="confirm-yes" class="primary" type="button"></button><button id="confirm-no" type="button">Go back</button></div>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
