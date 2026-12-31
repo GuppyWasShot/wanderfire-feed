@@ -2,7 +2,7 @@
 // Edits mail/v1.json through GitHub's API. The rules here match the game's
 // MailFeedService: a message it would skip cannot be sent from this page.
 {
-const API = "https://api.github.com/repos/GuppyWasShot/caravan-vantar-feed/contents/mail/v1.json";
+const API = "https://api.github.com/repos/GuppyWasShot/wanderfire-feed/contents/mail/v1.json";
 const PUBLIC_FEED = "../mail/v1.json";
 const TOKEN_KEY = "caravan-mail-token";
 const DRAFT_KEY = "caravan-mail-draft";
@@ -86,7 +86,7 @@ async function call(options = {}) {
   const error = new Error({
     401: "GitHub did not accept the token. It may have expired.",
     403: "The token cannot write to this repository. It needs Contents: Read and write.",
-    404: "The token cannot see the caravan-vantar-feed repository.",
+    404: "The token cannot see the wanderfire-feed repository.",
   }[response.status] ?? `GitHub answered with error ${response.status}. Nothing was changed.`);
   error.status = response.status;
   throw error;
@@ -429,7 +429,7 @@ async function connect() {
     notify(error.message);
     return false;
   }
-  $("connection").textContent = "Connected to caravan-vantar-feed";
+  $("connection").textContent = "Connected to wanderfire-feed";
   $("disconnect").hidden = false;
   $("gate").hidden = true;
   $("desk").hidden = false;
