@@ -5,13 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
-<title>Caravan mail desk</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>Mail desk - WanderFire</title>
+<link rel="icon" href="../img/favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1>Caravan mail desk</h1>
+  <a class="brand" href="../"><img src="../img/title.png" width="75" height="16" alt="WanderFire website"></a>
+  <h1>Mail desk</h1>
   <p id="connection" role="status">Not connected</p>
   <button id="disconnect" type="button" hidden>Disconnect</button>
 </header>
@@ -36,20 +38,23 @@
 <main id="desk" hidden>
   <section aria-labelledby="sent-heading">
     <div class="row"><h2 id="sent-heading">Mail</h2><button id="new" class="primary" type="button">New mail</button></div>
+    <p id="public" role="status"></p>
+    <div id="filters" role="group" aria-label="Show"></div>
     <ul id="list"></ul>
-    <p id="empty" hidden>No mail yet. Players see only the messages built into the game.</p>
+    <p id="empty" hidden></p>
   </section>
 
   <section aria-labelledby="form-heading">
     <form id="editor">
       <h2 id="form-heading">New mail</h2>
       <p id="live-warning" class="warn" hidden>This mail is already live. Changes reach only players who have not received it yet.</p>
-      <label for="title">Title</label>
+      <div id="templates" role="group" aria-label="Start from a template"></div>
+      <label for="title">Title <span class="count" id="title-count"></span></label>
       <input id="title" maxlength="28" required>
       <label for="sender">From</label>
       <input id="sender" maxlength="40" required>
-      <label for="body">Message</label>
-      <textarea id="body" rows="5" maxlength="1000" required></textarea>
+      <label for="body">Message <span class="count" id="body-count"></span></label>
+      <textarea id="body" rows="6" maxlength="1000" required></textarea>
 
       <fieldset>
         <legend>Gifts</legend>
@@ -61,11 +66,29 @@
         <div><label for="sent">Send at (your time, empty for now)</label><input id="sent" type="datetime-local"></div>
         <div><label for="expires">Expires at (your time, empty for never)</label><input id="expires" type="datetime-local"></div>
       </div>
+      <div id="expiries" role="group" aria-label="Expire after"></div>
       <label class="check"><input id="starred" type="checkbox"> Arrives starred, at the top of the inbox</label>
 
       <p id="problem" class="warn" role="alert" hidden></p>
       <div class="row"><button id="send" class="primary" type="submit">Review and send</button><button id="cancel" type="button">Clear</button></div>
+      <p id="draft" class="quiet" role="status"></p>
     </form>
+  </section>
+
+  <section aria-labelledby="preview-heading">
+    <h2 id="preview-heading">In the game</h2>
+    <article id="preview">
+      <div class="head">
+        <div><h3 id="preview-title"></h3><p id="preview-from"></p></div>
+        <span id="preview-star" role="img"></span>
+        <span class="slot"><img id="preview-icon" alt="" hidden></span>
+      </div>
+      <p id="preview-body"></p>
+      <ul id="preview-gifts"></ul>
+      <div class="acts" aria-hidden="true"><span>DELETE</span><span id="preview-claim">CLAIM</span></div>
+    </article>
+    <p id="preview-font" class="warn" hidden></p>
+    <p class="quiet">It also appears under News on the website once it is live.</p>
   </section>
 </main>
 

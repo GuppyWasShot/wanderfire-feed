@@ -3,10 +3,23 @@
 // MailFeedService: a message it would skip cannot be sent from this page.
 {
 const API = "https://api.github.com/repos/GuppyWasShot/caravan-vantar-feed/contents/mail/v1.json";
+const PUBLIC_FEED = "../mail/v1.json";
 const TOKEN_KEY = "caravan-mail-token";
-const DEFAULT_SENDER = "Caravan Vantar Team";
+const DRAFT_KEY = "caravan-mail-draft";
+const DEFAULT_SENDER = "WanderFire Team";
 // Starlight is missing on purpose: the game only ever sells it.
 const CURRENCIES = { coins: "Coins", gold: "Gold", exp: "EXP", fabric: "Fabric", shards: "Soul Shards", metal: "Forge Hammers", hourglass: "Hourglass" };
+const ICONS = { coins: "coin", gold: "gold", exp: "exp", fabric: "fabric", shards: "shard", metal: "metal", hourglass: "hourglass" };
+// The game's MailCatalog.REWARD_VALUE_RANK: the row's icon is the best gift.
+const VALUE_RANK = ["shards", "hourglass", "gold", "metal", "fabric", "exp", "coins"];
+const FILTERS = { all: "All", live: "Live", scheduled: "Scheduled", expired: "Expired" };
+// Gift amounts stay empty: they are balance, decided per mail.
+const TEMPLATES = {
+  "Update news": { title: "What's new", body: "The game has been updated.\n\n- \n- " },
+  "Sorry gift": { title: "Sorry for the trouble", body: "Something went wrong on the road, and it is fixed now. Please take this with our thanks.", rewards: [{ currency_id: "gold", amount: "" }], days: 14 },
+  "Event gift": { title: "A gift for the road", body: "", rewards: [{ currency_id: "coins", amount: "" }], days: 7 },
+};
+const DAY = 24 * 60 * 60 * 1000;
 // What the game's font can draw besides plain ASCII.
 const FONT_EXTRAS = "¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýÿıŁłŒœŠšŸŽžƒˆˇˉ˘˙˚˛˜˝π–—‘’‚“”„†‡•…‰‹›€ℓ™Ω℮∂∆∏∑√∞∫≈≠≤≥◊ﬁﬂ";
 const DATE = /^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3]):[0-5]\d:[0-5]\dZ?)?$/;
@@ -15,6 +28,10 @@ const $ = (id) => document.getElementById(id);
 let token = sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || "";
 let mails = [];
 let editingId = null;
+let filter = "all";
+// Whether the form holds something typed that Edit or Clear would lose.
+let dirty = false;
+let publicTimer = 0;
 
 // Dates in the feed are UTC; the form shows the browser's own time.
 const parseUtc = (text) => typeof text === "string" && DATE.test(text)
@@ -135,9 +152,19 @@ function ask(title, lines, yes) {
 }
 
 function render() {
-  const sorted = [...mails].sort((a, b) => (parseUtc(b?.sent) || 0) - (parseUtc(a?.sent) || 0));
-  $("empty").hidden = sorted.length > 0;
-  $("list").replaceChildren(...sorted.filter((mail) => mail && typeof mail === "object").map((mail) => {
+  const sorted = mails.filter((mail) => mail && typeof mail === "object")
+    .sort((a, b) => (parseUtc(b.sent) || 0) - (parseUtc(a.sent) || 0));
+  $("filters").replaceChildren(...Object.entries(FILTERS).map(([id, name]) => {
+    const count = id === "all" ? sorted.length : sorted.filter((mail) => stateOf(mail) === id).length;
+    const node = button(`${name} ${count}`, () => { filter = id; render(); $("filters").querySelector("[aria-pressed=true]").focus(); });
+    node.setAttribute("aria-pressed", String(id === filter));
+    return node;
+  }));
+  // A mail the game skips always shows: it needs fixing.
+  const shown = sorted.filter((mail) => filter === "all" || [filter, "broken"].includes(stateOf(mail)));
+  $("empty").hidden = shown.length > 0;
+  $("empty").textContent = sorted.length ? "Nothing here." : "No mail yet. Players see only the messages built into the game.";
+  $("list").replaceChildren(...shown.map((mail) => {
     const state = stateOf(mail);
     const item = element("li");
     const when = {
@@ -150,7 +177,7 @@ function render() {
     if (giftText(mail)) item.append(element("p", `Gifts: ${giftText(mail)}`));
     item.append(element("p", `From ${mail.sender}${mail.starred === true ? ", starred" : ""}`));
     const actions = element("div", undefined, "row");
-    actions.append(button("Edit", () => edit(mail)), button("Copy as new", () => edit(mail, true)), button("Remove", () => remove(mail)));
+    actions.append(button("Edit", () => replaceForm(() => edit(mail))), button("Copy as new", () => replaceForm(() => edit(mail, true))), button("Remove", () => remove(mail)));
     item.append(actions);
     return item;
   }));
@@ -165,11 +192,18 @@ function addReward(reward = { currency_id: "coins", amount: "" }) {
   const amount = element("input");
   Object.assign(amount, { type: "number", min: 1, step: 1, required: true, placeholder: "Amount", value: reward.amount });
   amount.setAttribute("aria-label", "Gift amount");
-  row.append(select, amount, button("Remove", () => row.remove()));
+  row.append(select, amount, button("Remove", () => { row.remove(); changed(); }));
   $("rewards").append(row);
 }
 
+// Opens `mail`, or an empty form, in place of what was being written.
 function edit(mail, asNew = false) {
+  forgetDraft();
+  fill(mail, asNew);
+  if (mail) $("title").focus();
+}
+
+function fill(mail, asNew = false) {
   editingId = mail && !asNew ? mail.id : null;
   $("form-heading").textContent = editingId ? "Edit mail" : "New mail";
   $("live-warning").hidden = !editingId || stateOf(mail) !== "live";
@@ -182,7 +216,124 @@ function edit(mail, asNew = false) {
   $("rewards").replaceChildren();
   for (const reward of Array.isArray(mail?.rewards) ? mail.rewards : []) addReward(reward);
   $("problem").hidden = true;
-  if (mail) $("title").focus();
+  $("templates").hidden = Boolean(editingId);
+  dirty = false;
+  preview();
+}
+
+// Runs `action`, which refills the form, after asking when that loses text.
+async function replaceForm(action) {
+  if (dirty && !await ask("Replace what you are writing?", ["The mail in the form has not been sent."], "Replace")) return;
+  action();
+}
+
+function useTemplate({ days, ...mail }) {
+  edit({ sender: DEFAULT_SENDER, ...mail }, true);
+  if (days) expireAfter(days);
+  changed();
+}
+
+function expireAfter(days) {
+  const start = $("sent").value ? new Date($("sent").value).getTime() : Date.now();
+  $("expires").value = toLocalInput(start + days * DAY);
+  changed();
+}
+
+const formGifts = () => [...$("rewards").children].map((row) => ({
+  currency_id: row.querySelector("select").value,
+  amount: Number(row.querySelector("input").value),
+}));
+
+// The form as it would look in the game's Mail popup.
+function preview() {
+  $("title-count").textContent = `${$("title").value.length} / ${$("title").maxLength}`;
+  $("body-count").textContent = `${$("body").value.length} / ${$("body").maxLength}`;
+  const mail = { title: $("title").value.trim(), sender: $("sender").value.trim(), body: $("body").value.trim() };
+  const sent = $("sent").value ? new Date($("sent").value).getTime() : Date.now();
+  $("preview-title").textContent = mail.title || "Title";
+  // The game shows the UTC date.
+  $("preview-from").textContent = `${mail.sender} · ${toFeedDate(sent).slice(0, 10)}`;
+  $("preview-body").textContent = mail.body || "Message";
+  $("preview-star").className = $("starred").checked ? "on" : "";
+  $("preview-star").setAttribute("aria-label", $("starred").checked ? "Starred" : "Not starred");
+  const gifts = formGifts();
+  const best = VALUE_RANK.find((id) => gifts.some((gift) => gift.currency_id === id));
+  $("preview-icon").hidden = !best;
+  if (best) $("preview-icon").src = `../img/icons/${ICONS[best]}.png`;
+  $("preview-claim").hidden = !best;
+  $("preview-gifts").hidden = !best;
+  $("preview-gifts").replaceChildren(...gifts.map(({ currency_id, amount }) => {
+    const tile = element("li");
+    const icon = new Image(38, 38);
+    icon.src = `../img/icons/${ICONS[currency_id]}.png`;
+    icon.alt = CURRENCIES[currency_id];
+    tile.append(icon, element("span", compact(amount)));
+    return tile;
+  }));
+  const missing = undrawable(mail);
+  $("preview-font").textContent = `The game's font cannot draw: ${missing}`;
+  $("preview-font").hidden = !missing;
+}
+
+// The game's UiNumberFormatter.compact_integer.
+function compact(amount) {
+  const suffixes = ["", "k", "m", "b", "t", "qa", "qi", "sx", "sp", "oc", "no", "dc"];
+  let index = 0;
+  const round = (value) => Math.round(value * 10) / 10;
+  while (amount >= 1000 && index < suffixes.length - 1) { amount /= 1000; index++; }
+  amount = round(amount);
+  if (amount >= 1000 && index < suffixes.length - 1) { amount = round(amount / 1000); index++; }
+  return `${amount}${suffixes[index]}`;
+}
+
+// The form is kept in this browser as it is typed, so closing the page loses
+// nothing. Sending, clearing or opening another mail forgets it.
+function changed() {
+  dirty = true;
+  preview();
+  const draft = { editingId, starred: $("starred").checked, rewards: formGifts() };
+  for (const id of ["title", "sender", "body", "sent", "expires"]) draft[id] = $(id).value;
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    $("draft").textContent = "Draft kept in this browser.";
+  } catch {
+    $("draft").textContent = "";
+  }
+}
+
+function forgetDraft() {
+  try { localStorage.removeItem(DRAFT_KEY); } catch { /* Storage is off: there is no draft. */ }
+  $("draft").textContent = "";
+}
+
+function restoreDraft() {
+  let draft;
+  try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch { return; }
+  if (!draft) return;
+  const original = mails.find((mail) => mail?.id === draft.editingId);
+  fill(original ?? null);
+  for (const id of ["title", "sender", "body", "sent", "expires"]) $(id).value = draft[id] ?? "";
+  $("starred").checked = draft.starred === true;
+  $("rewards").replaceChildren();
+  for (const gift of draft.rewards ?? []) addReward({ ...gift, amount: gift.amount || "" });
+  changed();
+  $("draft").textContent = draft.editingId && !original
+    ? "Draft restored. The mail it changed is gone, so this sends as a new one." : "Draft restored.";
+}
+
+// Compares what players can download with the repository. GitHub publishes a
+// change after a minute or two, then its cache holds the old file for a while.
+async function checkPublic() {
+  clearTimeout(publicTimer);
+  let same = null;
+  try {
+    const response = await fetch(PUBLIC_FEED, { cache: "no-store" });
+    if (response.ok) same = JSON.stringify((await response.json()).mails) === JSON.stringify(mails);
+  } catch { /* Shown below as not reachable. */ }
+  $("public").textContent = same === null ? "The public feed could not be read."
+    : same ? "The public file is up to date." : "GitHub is still publishing the last change…";
+  $("public").className = same ? "live" : "";
+  if (!same) publicTimer = setTimeout(checkPublic, 20000);
 }
 
 function readForm() {
@@ -207,10 +358,7 @@ function readForm() {
   };
   const expires = date("expires", null);
   if (expires) mail.expires = expires;
-  const rewards = [...$("rewards").children].map((row) => ({
-    currency_id: row.querySelector("select").value,
-    amount: Number(row.querySelector("input").value),
-  }));
+  const rewards = formGifts();
   if (rewards.length) mail.rewards = rewards;
   if ($("starred").checked) mail.starred = true;
   return mail;
@@ -267,6 +415,7 @@ async function run(action) {
   try { await action(); } catch (error) { notify(error.message); }
   buttons.forEach((b) => { b.disabled = false; });
   render();
+  checkPublic();
 }
 
 async function connect() {
@@ -286,6 +435,8 @@ async function connect() {
   $("desk").hidden = false;
   notify("");
   render();
+  restoreDraft();
+  checkPublic();
   return true;
 }
 
@@ -302,13 +453,16 @@ $("disconnect").addEventListener("click", () => {
   localStorage.removeItem(TOKEN_KEY);
   location.reload();
 });
-$("new").addEventListener("click", () => { edit(null); $("title").focus(); });
-$("cancel").addEventListener("click", () => edit(null));
-$("add-reward").addEventListener("click", () => addReward());
+$("new").addEventListener("click", () => replaceForm(() => { edit(null); $("title").focus(); }));
+$("cancel").addEventListener("click", () => replaceForm(() => edit(null)));
+$("add-reward").addEventListener("click", () => { addReward(); changed(); });
+$("editor").addEventListener("input", changed);
+$("templates").append(...Object.entries(TEMPLATES).map(([name, mail]) => button(name, () => replaceForm(() => useTemplate(mail)))));
+$("expiries").append(...[7, 14, 30].map((days) => button(`${days} days`, () => expireAfter(days))));
 $("editor").addEventListener("submit", save);
 $("confirm-yes").addEventListener("click", () => $("confirm").close("yes"));
 $("confirm-no").addEventListener("click", () => $("confirm").close("no"));
 
-edit(null);
+fill(null);
 if (token) connect(); else $("gate").hidden = false;
 }

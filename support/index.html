@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Support - WanderFire</title>
+<meta name="description" content="Help with saves, purchases, Mail gifts and your data in WanderFire.">
+<meta name="theme-color" content="#111111">
+<meta property="og:title" content="Support - WanderFire">
+<meta property="og:description" content="Help with saves, purchases, Mail gifts and your data in WanderFire.">
+<meta property="og:image" content="https://guppywasshot.github.io/caravan-vantar-feed/img/share.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/favicon.png">
+<link rel="apple-touch-icon" href="../img/touch-icon.png">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="bar">
+  <a class="brand" href="../"><img class="pixels" src="../img/title.png" width="75" height="16" alt="WanderFire"></a>
+  <nav aria-label="Site"><a href="../">Game</a><a href="../support/" aria-current="page">Support</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a></nav>
+</header>
+<main id="main" class="band blue page">
+<article class="sheet panel">
+  <h1>Support</h1>
+  <p class="lead">Most questions are answered here. If yours is not, write to <a class="contact" href="mailto:guppywasshot@gmail.com">guppywasshot@gmail.com</a>.</p>
+
+  <h2>Your progress</h2>
+  <div class="questions">
+    <details><summary>Where is my progress saved?</summary><p>On your phone. The game saves by itself, so you can close it at any time. A Journey you are in the middle of is not kept.</p></details>
+    <details><summary>Can I move to a new phone?</summary><p>Not yet. Progress stays on the phone you play on.</p></details>
+    <details><summary>I uninstalled the game. Can I get my progress back?</summary><p>No. Uninstalling the game or clearing its storage deletes the save, and there is no copy anywhere else.</p></details>
+    <details><summary>Does it work without internet?</summary><p>Yes. Only new Mail and purchases need a connection.</p></details>
+  </div>
+
+  <h2>Purchases</h2>
+  <div class="questions">
+    <details><summary>I paid, but nothing arrived</summary><p>Close the game, check your connection and open it again. If it is still missing, write to us with the order number from your Google Play receipt. It starts with GPA.</p></details>
+    <details><summary>How do I get a refund?</summary><p>Google Play handles payments and refunds. <a href="https://support.google.com/googleplay/answer/2479637" rel="noopener">Ask for a refund on Google Play</a>.</p></details>
+    <details><summary>What are the chances in an Equipment Chest?</summary><p>In the Shop, tap the info button beside Drop Chance. It lists the chance of every rarity at every level before you open anything.</p></details>
+  </div>
+
+  <h2>Mail</h2>
+  <div class="questions">
+    <details><summary>I did not get a gift</summary><p>Open Mail while you are online and wait a moment. Some gifts expire, and a gift that expired before you first saw it cannot be sent again.</p></details>
+  </div>
+
+  <h2 id="delete">Delete your data</h2>
+  <p>There is no account to close. Everything the game knows about you is on your phone, and you can delete it yourself:</p>
+  <ol>
+    <li>Open your phone’s <b>Settings</b>, then <b>Apps</b>, then <b>WanderFire</b>.</li>
+    <li>Open <b>Storage</b> and tap <b>Clear storage</b>. Uninstalling the game does the same.</li>
+  </ol>
+  <p>This cannot be undone. To have emails you sent us deleted, write to <a class="contact" href="mailto:guppywasshot@gmail.com">guppywasshot@gmail.com</a> from the same address.</p>
+
+  <h2 id="write">Write to us</h2>
+  <p>This fills in an email for you. Nothing is sent until you send it from your own mail app.</p>
+  <form id="letter">
+    <label>What is it about?
+      <select id="topic">
+        <option>Something is broken</option>
+        <option>A purchase</option>
+        <option>Mail or a gift</option>
+        <option>My data</option>
+        <option>An idea</option>
+        <option>Something else</option>
+      </select></label>
+    <div class="pair">
+      <label>Phone model<input id="phone" autocomplete="off" placeholder="Infinix Note 40 Pro"></label>
+      <label id="order-row" hidden>Google Play order number<input id="order" autocomplete="off" placeholder="GPA."></label>
+    </div>
+    <label>What happened?<textarea id="message" required></textarea></label>
+    <button class="button" type="submit">Open my email</button>
+    <p class="note" id="after" role="status" hidden>No mail app opened? Write to <a class="contact" href="mailto:guppywasshot@gmail.com">guppywasshot@gmail.com</a> instead.</p>
+  </form>
+</article>
+</main>
+<footer>
+  <p>© 2026 GupGupGupGuppy</p>
+  <a href="../support/">Support</a>
+  <a href="../privacy/">Privacy policy</a>
+  <a href="../terms/">Terms of use</a>
+</footer>
+<script src="support.js"></script>
+</body>
+</html>

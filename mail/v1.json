@@ -1,20 +1,4 @@
 {
   "version": 1,
-  "mails": [
-    {
-      "id": "2026-12-17-test-16md0lk",
-      "title": "test",
-      "sender": "Caravan Vantar Team",
-      "body": "waddup retard",
-      "sent": "2026-12-17T13:00:00Z",
-      "expires": "2026-12-19T17:00:00Z",
-      "rewards": [
-        {
-          "currency_id": "coins",
-          "amount": 69
-        }
-      ],
-      "starred": true
-    }
-  ]
+  "mails": []
 }
