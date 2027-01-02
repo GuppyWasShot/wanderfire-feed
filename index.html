@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>WanderFire</title>
-<meta name="description" content="A pixel-art idle RPG for Android. Four Wanderers fight down the road, camp by the water and keep earning while you are away.">
-<meta name="theme-color" content="#111111">
+<meta name="description" content="A pixel-art idle RPG for Android. Four Wanderers on one long road. They fight on their own, and the chest keeps filling while you are away.">
+<meta name="theme-color" content="#0f0d24">
 <meta property="og:title" content="WanderFire">
-<meta property="og:description" content="A pixel-art idle RPG for Android. Four Wanderers fight down the road, camp by the water and keep earning while you are away.">
+<meta property="og:description" content="A pixel-art idle RPG for Android. Four Wanderers on one long road. They fight on their own, and the chest keeps filling while you are away.">
 <meta property="og:image" content="https://guppywasshot.github.io/wanderfire-feed/img/share.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -16,78 +16,90 @@
 <link rel="apple-touch-icon" href="img/touch-icon.png">
 <link rel="stylesheet" href="site.css">
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#main">Skip to the page</a>
-<header class="bar">
-  <a class="brand" href="./"><img class="pixels" src="img/title.png" width="75" height="16" alt="WanderFire"></a>
-  <nav aria-label="Site"><a href="./" aria-current="page">Game</a><a href="support/">Support</a><a href="privacy/">Privacy</a><a href="terms/">Terms</a></nav>
-</header>
+<div class="stage" aria-hidden="true"></div>
 <main id="main">
-<section class="hero">
-  <canvas id="scene" aria-hidden="true"></canvas>
+<section class="beat hero">
   <div>
-    <h1><img class="pixels" src="img/title.png" width="75" height="16" alt="WanderFire"></h1>
-    <p>Four Wanderers fight down the road, camp by the water, and keep earning while you are away.</p>
-    <span class="soon">Coming to Google Play</span>
+    <h1><img class="pixels" src="img/title.png" width="144" height="29" alt="WanderFire"></h1>
+    <p>Four Wanderers on one long road.</p>
+    <p class="soon">Coming to Google Play</p>
   </div>
 </section>
 
-<section class="band blue">
-  <div class="step">
-    <img src="img/shots/fight.webp" width="900" height="750" alt="Mira, Ember, Sylva and Ashen fight two armoured skeletons in the forest; one is on fire.">
-    <div>
-      <h2>They fight. You choose when to strike.</h2>
-      <p>The party attacks on its own. You decide when to raise Ashen’s shield, rain Sylva’s arrows or drop Ember’s fire.</p>
-    </div>
-  </div>
-</section>
-
-<section class="band purple">
-  <div class="step flip">
-    <div>
-      <h2>Every Wave deals new Cards</h2>
-      <p>Clear a Wave, then pick from three. Skills and Passives add up as you go, so no two Journeys play the same.</p>
-    </div>
-    <img src="img/shots/cards.webp" width="900" height="750" alt="Choose a Card: Death Blow, Swift Barrage or Iron Bulwark.">
-  </div>
-</section>
-
-<section class="band orange">
-  <div class="step">
-    <img src="img/shots/camp.webp" width="900" height="750" loading="lazy" alt="The Camp at night: the Wanderers around a campfire by the water, with a full reward chest.">
-    <div>
-      <h2>Close the game. The chest keeps filling.</h2>
-      <p>Coins, EXP and Fabric gather at Camp while you are gone. Spend them on Levels, Talents and the next piece of Equipment.</p>
-    </div>
-  </div>
-</section>
-
-<section class="band night">
-  <div class="party">
-    <h2>The Wanderers</h2>
-    <ul>
-      <li class="ashen"><div class="stand"><i></i></div><h3>Ashen</h3><p>Holds the front with a sword. If Ashen falls, the Journey ends.</p></li>
-      <li class="sylva"><div class="stand"><i></i></div><h3>Sylva</h3><p>An archer with quick hands and most of the critical hits.</p></li>
-      <li class="ember"><div class="stand"><i></i></div><h3>Ember</h3><p>A mage who burns whole groups and freezes the ones that rush.</p></li>
-      <li class="mira"><div class="stand"><i></i></div><h3>Mira</h3><p>An assassin who goes for the enemy with the most HP until it drops.</p></li>
-    </ul>
-  </div>
-</section>
-
-<section class="band news" id="news" hidden>
+<section class="beat fight">
   <div>
-    <h2>News from the Camp</h2>
-    <ul id="news-list"></ul>
+    <h2>They fight on their own</h2>
+    <p>You choose when to use their Skills.</p>
   </div>
+</section>
+
+<section class="four" aria-label="The Wanderers">
+  <ul>
+    <li class="ashen"><h3>Ashen</h3><p>Holds the front with a sword. If Ashen falls, the Journey ends.</p><canvas data-hero="ashen" aria-hidden="true"></canvas></li>
+    <li class="sylva"><h3>Sylva</h3><p>Quick arrows, and most of the critical hits.</p><canvas data-hero="sylva" aria-hidden="true"></canvas></li>
+    <li class="ember"><h3>Ember</h3><p>Burns whole groups and slows the ones that rush.</p><canvas data-hero="ember" aria-hidden="true"></canvas></li>
+    <li class="mira"><h3>Mira</h3><p>Goes for the enemy with the most HP until it drops.</p><canvas data-hero="mira" aria-hidden="true"></canvas></li>
+  </ul>
+</section>
+
+<section class="cards">
+  <div>
+    <h2>Every Wave deals new Cards</h2>
+    <p>Pick one of three. Skills and Passives add up, so no two Journeys play the same.</p>
+  </div>
+  <ul>
+    <li class="sylva"><div>
+      <p class="kind">Skill <span>(<span class="word">AoE </span><img class="pixels" src="img/skills/area.png" width="22" height="20" alt="">)</span></p>
+      <img class="pixels icon" src="img/skills/arrow_rain.png" width="32" height="32" alt="">
+      <h3>Arrow Rain</h3>
+      <p class="stars" aria-hidden="true"><i></i><i></i><i></i></p>
+      <p class="says">Arrows rain on the biggest group of enemies 3 times, each for <b>50%</b> / 70% / 85% Attack damage.</p>
+      <p class="cd">cd : 7 sec</p>
+    </div></li>
+    <li class="ember"><div>
+      <p class="kind">Skill <span>(<span class="word">AoE </span><img class="pixels" src="img/skills/area.png" width="22" height="20" alt="">)</span></p>
+      <img class="pixels icon" src="img/skills/fireball_burst.png" width="32" height="32" alt="">
+      <h3>Mega Fireball</h3>
+      <p class="stars" aria-hidden="true"><i></i><i></i><i></i></p>
+      <p class="says">Blast the biggest group of enemies for <b>100%</b> / 150% / 200% Attack damage.</p>
+      <p class="cd">cd : 7 sec</p>
+    </div></li>
+    <li class="mira"><div>
+      <p class="kind">Skill <span>(<span class="word">Single </span><img class="pixels" src="img/skills/single.png" width="10" height="18" alt="">)</span></p>
+      <img class="pixels icon" src="img/skills/shadow_step_strike.png" width="32" height="32" alt="">
+      <h3>Shadow Strike</h3>
+      <p class="stars" aria-hidden="true"><i></i><i></i><i></i></p>
+      <p class="says">Hit the enemy with the most HP for <b>200%</b> / 280% / 360% Attack damage.</p>
+      <p class="cd">cd : 7 sec</p>
+    </div></li>
+  </ul>
+</section>
+
+<section class="screens">
+  <h2>Gear up and go further</h2>
+  <ul>
+    <li><figure><div><img src="img/screens/armory.webp" width="1080" height="1920" loading="lazy" decoding="async" alt="The Armory: what Ashen wears, the stats it gives, and a bag full of Equipment."></div><figcaption>Forge your Equipment</figcaption></figure></li>
+    <li><figure><div><img src="img/screens/boss.webp" width="1080" height="1920" loading="lazy" decoding="async" alt="Ashen strikes a boss at night, with the party behind and five Skills at the bottom."></div><figcaption>Beat the boss</figcaption></figure></li>
+    <li><figure><div><img src="img/screens/crowd.webp" width="1080" height="1920" loading="lazy" decoding="async" alt="Ember’s fire burns a crowd of enemies at dusk."></div><figcaption>Burn the crowd</figcaption></figure></li>
+    <li><figure><div><img src="img/screens/trial.webp" width="1080" height="1920" loading="lazy" decoding="async" alt="Trials: the Coin, EXP, Fabric and Equipment Dungeons."></div><figcaption>Clear the Dungeons</figcaption></figure></li>
+  </ul>
+</section>
+
+<section class="beat camp">
+  <div>
+    <h2>Close the game.<br>The chest fills up.</h2>
+    <p>Coins, EXP and Fabric wait for you at Camp.</p>
+  </div>
+  <footer>
+    <p>© 2026 GupGupGupGuppy</p>
+    <a href="support/">Support</a>
+    <a href="privacy/">Privacy policy</a>
+    <a href="terms/">Terms of use</a>
+  </footer>
 </section>
 </main>
-<footer>
-  <p>© 2026 GupGupGupGuppy</p>
-  <a href="support/">Support</a>
-  <a href="privacy/">Privacy policy</a>
-  <a href="terms/">Terms of use</a>
-</footer>
 <script src="scene.js"></script>
-<script src="news.js"></script>
 </body>
 </html>
