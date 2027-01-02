@@ -15,6 +15,21 @@
         }
       ],
       "starred": true
+    },
+    {
+      "id": "2027-01-02-ads-dwwjnn",
+      "title": "ads",
+      "sender": "WanderFire Team",
+      "body": "asds",
+      "sent": "2027-01-02T07:43:00Z",
+      "expires": "2027-01-16T07:43:00Z",
+      "rewards": [
+        {
+          "currency_id": "starlight",
+          "amount": 500
+        }
+      ],
+      "starred": true
     }
   ]
 }
