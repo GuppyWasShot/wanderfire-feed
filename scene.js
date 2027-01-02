@@ -9,7 +9,10 @@
 // art pixels. The water mirrors all of them, mixed as the game's water shader does.
 {
 const ART = new URL("img/scene/", document.currentScript.src);
-const FPS = 14; // the game's animations
+// Pictures a second, as in the game: one speed for everything a character does.
+const FPS = 10;
+const DEATH_FPS = 15;
+const FIRE_FPS = 1000 / 70;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (value, low = 0, high = 1) => Math.min(Math.max(value, low), high);
 const mix = (from, to, part) => from + (to - from) * part;
@@ -93,7 +96,7 @@ const SKILLS = {
   sylva: ["sylva_shot", "sylva_shot_fx", 6, 4, "arrow_rain", 40],
   ashen: ["ashen_sweep", "ashen_sweep_fx", 4, 4, "", 30],
 };
-const PAUSE = { mira: 1.5, ember: 2.1, sylva: 1.2, ashen: 1.1 };
+const PAUSE = { mira: 1.3, ember: 1.9, sylva: 0.95, ashen: 0.9 };
 const FOES = { skeleton: 7, orc: 10 };
 const ORDER = ["skeleton", "orc", "skeleton", "skeleton", "orc"];
 const SKILL_EVERY = 2.6; // seconds; the four take turns
@@ -137,7 +140,7 @@ function createFight() {
     }
     for (const foe of foes) {
       foe.flash = Math.max(foe.flash - dt, 0);
-      foe.frame += dt * FPS;
+      foe.frame += dt * (foe.state === "death" ? DEATH_FPS : FPS);
       if (foe.state === "death") continue;
       const goal = front + line.indexOf(foe) * 22;
       if (foe.x > goal) {
@@ -193,7 +196,7 @@ const SCENERY = [
   { name: "near", top: 152, speed: 0.55 },
   { name: "ground", top: 10, speed: 1 },
 ];
-const WALK = 15; // art pixels a second
+const WALK = 12; // art pixels a second, as in the game's Camp
 const BANK = 22; // from the ground down to the water
 const SPARE = 16; // scenery kept ready beyond both edges, for the waves
 // The game's water: this much of it is the mirrored scene, the rest its own colour.
@@ -431,10 +434,10 @@ function createStage(box) {
     const tick = seconds * FPS, left = origin(), fighting = act === "fight", walking = pace > 0.12;
     PARTY.forEach((name, index) => {
       const x = lead + PLACES[name], fighter = fighting && fight.heroes[index];
-      if (act === "camp") heroes[index].show(fire() + SEATS[name], [`${name}_idle`, (tick * 0.8 + index * 7) % frames(`${name}_idle`)], null, { flip: SEATS[name] > 0 });
+      if (act === "camp") heroes[index].show(fire() + SEATS[name], [`${name}_idle`, (tick + index * 7) % frames(`${name}_idle`)], null, { flip: SEATS[name] > 0 });
       else if (fighter && fighter.frame >= 0) heroes[index].show(x, [fighter.move[0], fighter.frame], [fighter.move[1], fighter.frame]);
       else if (walking) heroes[index].show(x, [`${name}_walk`, (tick + index * 5) % 24]);
-      else heroes[index].show(x, [`${name}_guard`, (tick * 0.8 + index * 5) % frames(`${name}_guard`)]);
+      else heroes[index].show(x, [`${name}_guard`, (tick + index * 5) % frames(`${name}_guard`)]);
     });
     foes(fighting ? fight.foes : [], (sprite, foe) => sprite.show(left + foe.x, [`${foe.kind}_${foe.state}`, foe.frame],
       foe.state === "attack" ? [`${foe.kind}_attack_fx`, foe.frame] : null, { flip: true, flash: foe.flash > 0, health: foe.health / foe.full }));
@@ -443,9 +446,9 @@ function createStage(box) {
     rains(fighting ? fight.effects.filter(({ name }) => name === "arrow_rain") : [], show);
     glow.hidden = act !== "camp";
     if (act === "camp") {
-      const stir = (seconds * 12) % 60; // the chest stirs every few seconds, as when it is full
+      const stir = tick % 50; // the chest stirs every few seconds, as when it is full
       camp[0].show(Math.min(fire() + 78, cols - 19), ["chest", stir < 16 ? stir : 0]);
-      camp[1].show(fire(), null, ["campfire", tick % frames("campfire")]);
+      camp[1].show(fire(), null, ["campfire", seconds * FIRE_FPS % frames("campfire")]);
       glow.style.opacity = (0.85 + Math.sin(seconds * 2.6) * 0.15).toFixed(2);
     } else camp.forEach((sprite) => sprite.hide());
   }
@@ -510,7 +513,7 @@ function createStage(box) {
     if (act === "fight") fight.step(dt, cols - origin(), pace < 0.12);
     paint();
     slide(dt);
-    const tick = Math.floor(seconds * FPS);
+    const tick = Math.floor(seconds * FPS) + (act === "camp" ? Math.floor(seconds * FIRE_FPS) : 0);
     if (!quiet && (act === "fight" || leadSpeed || tick !== drawnTick)) draw();
     drawnTick = tick;
     // Standing water needs only half the pictures.
@@ -559,12 +562,12 @@ function createPortrait(canvas) {
     if (attack >= 0) attack += dt * FPS;
     else if ((wait -= dt) <= 0) { attack = 0; wait = 6; }
     if (attack >= frames(body)) attack = -1;
-    const key = Math.floor(attack >= 0 ? 1000 + attack : seconds * 11);
+    const key = Math.floor(attack >= 0 ? 1000 + attack : seconds * FPS);
     if (key === drawn) return;
     drawn = key;
     c.clearRect(0, 0, 96, 64);
     const copy = (sheetName, frame) => c.drawImage(art(sheetName), Math.floor(frame) * 112 + 24, 8, 88, 64, 0, 0, 88, 64);
-    if (attack >= 0) { copy(body, attack); copy(light, attack); } else copy(`${name}_guard`, (seconds * 11) % frames(`${name}_guard`));
+    if (attack >= 0) { copy(body, attack); copy(light, attack); } else copy(`${name}_guard`, (seconds * FPS) % frames(`${name}_guard`));
   }
   return { step, place };
 }
