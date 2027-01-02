@@ -15,6 +15,15 @@
         }
       ],
       "starred": true
+    },
+    {
+      "id": "2027-01-02-starlight-test-1ph7v7o",
+      "title": "starlight test",
+      "sender": "WanderFire Team",
+      "body": "adsasasda",
+      "sent": "2027-01-02T07:40:00Z",
+      "expires": "2027-01-09T07:40:00Z",
+      "starred": true
     }
   ]
 }
