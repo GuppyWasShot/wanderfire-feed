@@ -2,7 +2,7 @@
 // Shows the Mail every player gets as news. The section stays hidden while
 // there is none, or when the feed cannot be read.
 {
-const NAMES = { coins: ["Coins", "coin"], gold: ["Gold", "gold"], exp: ["EXP", "exp"], fabric: ["Fabric", "fabric"], shards: ["Soul Shards", "shard"], metal: ["Forge Hammers", "metal"], hourglass: ["Hourglass", "hourglass"] };
+const NAMES = { coins: ["Coins", "coin"], gold: ["Gold", "gold"], exp: ["EXP", "exp"], fabric: ["Fabric", "fabric"], shards: ["Soul Shards", "shard"], metal: ["Forge Hammers", "metal"], hourglass: ["Hourglass", "hourglass"], starlight: ["Starlight", "starlight"] };
 const utc = (text) => Date.parse(text.length === 10 ? `${text}T00:00:00Z` : text.replace(/Z?$/, "Z"));
 const make = (tag, text) => { const node = document.createElement(tag); if (text) node.textContent = text; return node; };
 

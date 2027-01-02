@@ -7,11 +7,11 @@ const PUBLIC_FEED = "../mail/v1.json";
 const TOKEN_KEY = "caravan-mail-token";
 const DRAFT_KEY = "caravan-mail-draft";
 const DEFAULT_SENDER = "WanderFire Team";
-// Starlight is missing on purpose: the game only ever sells it.
-const CURRENCIES = { coins: "Coins", gold: "Gold", exp: "EXP", fabric: "Fabric", shards: "Soul Shards", metal: "Forge Hammers", hourglass: "Hourglass" };
-const ICONS = { coins: "coin", gold: "gold", exp: "exp", fabric: "fabric", shards: "shard", metal: "metal", hourglass: "hourglass" };
+// The game's MailCatalog.FEED_REWARD_CURRENCIES.
+const CURRENCIES = { coins: "Coins", gold: "Gold", exp: "EXP", fabric: "Fabric", shards: "Soul Shards", metal: "Forge Hammers", hourglass: "Hourglass", starlight: "Starlight" };
+const ICONS = { coins: "coin", gold: "gold", exp: "exp", fabric: "fabric", shards: "shard", metal: "metal", hourglass: "hourglass", starlight: "starlight" };
 // The game's MailCatalog.REWARD_VALUE_RANK: the row's icon is the best gift.
-const VALUE_RANK = ["shards", "hourglass", "gold", "metal", "fabric", "exp", "coins"];
+const VALUE_RANK = ["starlight", "shards", "hourglass", "gold", "metal", "fabric", "exp", "coins"];
 const FILTERS = { all: "All", live: "Live", scheduled: "Scheduled", expired: "Expired" };
 // Gift amounts stay empty: they are balance, decided per mail.
 const TEMPLATES = {
